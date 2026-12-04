@@ -4,32 +4,32 @@
 class Network
 {
 private:
-	void correcting(const std::vector<double> answers)
+	void correcting(const std::vector<double>& answers)
 	{
 		int neuron = 0;
-		while (neuron < base[layers - 1].size())
+		while (neuron < network.back().size())
 		{
-			double output = base[layers - 1][neuron].output;
-			base[layers - 1][neuron].error = (answers[neuron] - output) * dsigmoid(output);
+			double output = network.back()[neuron].output;
+			network.back()[neuron].error = (answers[neuron] - output) * dsigmoid(output);
 			neuron++;
 		}
 
-		int layer = layers - 2;
+		int layer = (int)layers - 2;
 		while (layer >= 0)
 		{
 			int neuron = 0;
-			while (neuron < base[layer].size())
+			while (neuron < network[layer].size())
 			{
 				double error = 0;
 
 				int next = 0;
-				while (next < base[layer + 1].size())
+				while (next < network[layer + 1].size())
 				{
-					error += base[layer + 1][next].error * base[layer + 1][next].weights[neuron];
+					error += network[layer + 1][next].error * network[layer + 1][next].weights[neuron];
 					next++;
 				}
 
-				base[layer][neuron].error = error * dsigmoid(base[layer][neuron].output);
+				network[layer][neuron].error = error * dsigmoid(network[layer][neuron].output);
 				neuron++;
 			}
 			layer--;
@@ -39,14 +39,14 @@ private:
 		while (layer < layers)
 		{
 			int neuron = 0;
-			while (neuron < base[layer].size())
+			while (neuron < network[layer].size())
 			{
-				base[layer][neuron].bias += Network::learning * base[layer][neuron].error;
+				network[layer][neuron].bias += Network::learning * network[layer][neuron].error;
 
 				int weight = 0;
-				while (weight < base[layer][neuron].weights.size())
+				while (weight < network[layer][neuron].weights.size())
 				{
-					base[layer][neuron].weights[weight] += Network::learning * base[layer][neuron].error * base[layer][neuron].inputs[weight];
+					network[layer][neuron].weights[weight] += Network::learning * network[layer][neuron].error * network[layer][neuron].inputs[weight];
 					weight++;
 				}
 
@@ -86,12 +86,12 @@ private:
 	size_t outputs = 0;
 	size_t layers = 0;
 
-	std::vector<std::vector<Neuron>> base{};
+	std::vector<std::vector<Neuron>> network{};
 
 public:
-	void train(const std::vector<double> inputs, const std::vector<double> answers, int epochs)
+	void train(const std::vector<double>& inputs, const std::vector<double>& answers, int epochs)
 	{
-		if (inputs.size() == Network::inputs and answers.size() == Network::outputs and base.size() != 0)
+		if (inputs.size() == Network::inputs and answers.size() == Network::outputs and network.size() != 0)
 		{
 			int epoch = 0;
 			while (epoch < epochs)
@@ -103,11 +103,11 @@ public:
 		}
 		else
 		{
-			std::cout << __FUNCTION__ << ": Invalid data\n";
+			std::cout << __FUNCTION__ << ": Invalid input data\n";
 		}
 	}
 
-	void thinking(const std::vector<double> inputs)
+	void thinking(const std::vector<double>& inputs)
 	{
 		std::vector<double> prevs = inputs;
 
@@ -115,25 +115,25 @@ public:
 		while (layer < layers)
 		{
 			std::vector<double> news;
-			news.reserve(base[layer].size());
+			news.reserve(network[layer].size());
 
 			double output = 0;
 			int neuron = 0;
-			while (neuron < base[layer].size())
+			while (neuron < network[layer].size())
 			{
-				double output = base[layer][neuron].bias;
+				double output = network[layer][neuron].bias;
 
 				int weight = 0;
 				while (weight < prevs.size())
 				{
-					base[layer][neuron].inputs[weight] = prevs[weight];
-					output += prevs[weight] * base[layer][neuron].weights[weight];
+					network[layer][neuron].inputs[weight] = prevs[weight];
+					output += prevs[weight] * network[layer][neuron].weights[weight];
 					weight++;
 				}
 				output = sigmoid(output);
 
 				news.push_back(output);
-				base[layer][neuron].output = output;
+				network[layer][neuron].output = output;
 
 				neuron++;
 			}
@@ -145,37 +145,56 @@ public:
 
 	void print()
 	{
-		for (Neuron neuron : base.back())
+		if (network.size() > 0)
 		{
-			std::cout << neuron.output << " ";
+			for (Neuron& neuron : network.back())
+			{
+				std::cout << neuron.output << " ";
+			}
+			std::cout << std::endl;
 		}
-		std::cout << std::endl;
+		else
+		{
+			std::cout << __FUNCTION__ << ": Network is uninitialized\n";
+		}
 	}
 
 	std::vector<double> get()
 	{
 		std::vector<double> result{};
-		for (Neuron neuron : base.back())
+		if (network.size() > 0)
 		{
-			result.push_back(neuron.output);
+			for (Neuron& neuron : network.back())
+			{
+				result.push_back(neuron.output);
+			}
+		}
+		else
+		{
+			std::cout << __FUNCTION__ << ": Network is uninitialized\n";
 		}
 		return result;
 	}
 
-	Network(std::vector<size_t> layers, const double learning)
+	Network(const std::vector<size_t>& layers, const double learning)
 	{
 		if (layers.size() >= 2)
 		{
 			Network::inputs = layers.front();
-			Network::learning = learning;
-			Network::outputs = layers.back();
 			Network::layers = layers.size() - 1;
+			Network::outputs = layers.back();
+			Network::learning = learning;
 
-			layers.assign(layers.begin() + 1, layers.end());
+			bool skipped = false;
 			size_t prevs = inputs;
-
 			for (size_t current : layers)
 			{
+				if (!skipped)
+				{
+					skipped = true;
+					continue;
+				}
+
 				std::vector<Neuron> layer{};
 				int neurons = 0;
 				while (neurons < current)
@@ -183,13 +202,13 @@ public:
 					layer.push_back(Neuron(prevs));
 					neurons++;
 				}
-				base.push_back(layer);
+				network.push_back(layer);
 				prevs = current;
 			}
 		}
 		else
 		{
-			std::cout << __FUNCTION__ << ": Invalid data\n";
+			std::cout << __FUNCTION__ << ": Invalid input data\n";
 		}
 	}
 };
