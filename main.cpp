@@ -4,6 +4,7 @@
 #include <string>
 #include <random>
 #include <bitset>
+#include <SFML/Graphics.hpp>
 
 #include "teacher.h"
 #include "network.h"

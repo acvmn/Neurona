@@ -1,11 +1,5 @@
 #pragma once
 
-#include <vector>
-#include <random>
-#include <fstream>
-#include <bitset>
-#include <iostream>
-
 class Network
 {
 private:
