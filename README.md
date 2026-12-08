@@ -13,7 +13,6 @@ Neurona is a simple, easy‑to‑configure neural network, packaged in a single 
  - To calculate the response, call the thinking method with the passed input data. Example:
    
    ``` neurona.thinking({ 0, 1 }); ```
-<<<<<<< HEAD
 
  - To save the neural network, use the save method and pass the file name as an argument. Example:
    
@@ -22,8 +21,6 @@ Neurona is a simple, easy‑to‑configure neural network, packaged in a single 
  - To load the neural network, use the load method and pass the file name as an argument. Example:
    
    ``` neurona.load("save.net"); ```
-=======
->>>>>>> 1e244c7 (upd)
    
  - To get the latest output data as an array, call the get method. Example:
    
@@ -33,7 +30,6 @@ Neurona is a simple, easy‑to‑configure neural network, packaged in a single 
    
    ``` neurona.print(); ```
 
-<<<<<<< HEAD
 # Tools teacher.h
  - To get the dataset, initialize the Teacher class by passing the dataset name as an argument. After that, your tasks and answers will be in the tasks vector in the class. Example:
 
@@ -50,11 +46,7 @@ Neurona is a simple, easy‑to‑configure neural network, packaged in a single 
  - To display the latest output data, call the print method. Example:
    
    ``` window.print(); ```
-=======
+
 # Tools window.h
  - To create a window, call the Window method with your own name and pass arguments indicating the number of cells and their size. Example:
    ``` Window window(28, 28, 20, 20); ```
-
-# Under developing
-Currently, the plan is to train the neural network on the MNIST dataset, provide it with information about the image as input, and display its response in the window.
->>>>>>> 1e244c7 (upd)
