@@ -83,7 +83,7 @@ private:
 		{
 			std::random_device rd;
 			std::mt19937 eng(rd());
-			std::uniform_real_distribution<double> distr(0.0, 1.0);
+			std::uniform_real_distribution<double> distr(0.0, 0.025);
 
 			inputs.resize(size, 0);
 			weights.resize(size, distr(eng));
@@ -127,7 +127,6 @@ public:
 			std::vector<double> news;
 			news.reserve(network[layer].size());
 
-			double output = 0;
 			int neuron = 0;
 			while (neuron < network[layer].size())
 			{
