@@ -83,7 +83,7 @@ private:
 		{
 			std::random_device rd;
 			std::mt19937 eng(rd());
-			std::uniform_real_distribution<> distr(0, 1);
+			std::uniform_real_distribution<double> distr(0.0, 1.0);
 
 			inputs.resize(size, 0);
 			weights.resize(size, distr(eng));

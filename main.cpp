@@ -14,7 +14,7 @@
 int main()
 {
 	std::cout << "Starting up Neurona...\n";
-	Network neurona({ 784, 64, 10 }, 0.1);
+	Network neurona({ 784, 64, 10 }, 0.01);
 	std::cout << "Loading Neurona...\n";
 	neurona.load("save.net");
 
