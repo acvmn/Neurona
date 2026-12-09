@@ -9,7 +9,7 @@ private:
 		while (neuron < network.back().size())
 		{
 			float output = network.back()[neuron].output;
-			network.back()[neuron].error = (answers[neuron] - output) * dsygmoid(output);
+			network.back()[neuron].error = answers[neuron] - output;
 			neuron++;
 		}
 
@@ -57,7 +57,7 @@ private:
 
 	float sygmoid(float x)
 	{
-		return (float)1.0 / ((float)1.0 + std::exp(x));
+		return (float)1.0 / ((float)1.0 + std::exp(-x));
 	}
 
 	float dsygmoid(float x)
@@ -77,7 +77,7 @@ private:
 		{
 			std::random_device random;
 			std::mt19937 seed(random());
-			std::uniform_real_distribution<float> gen((float)(-0.5), (float)(0.5));
+			std::uniform_real_distribution<float> gen((float)(-0.1), (float)(0.1));
 
 			inputs.resize(size, 0);
 			weights.resize(size);
@@ -140,26 +140,6 @@ public:
 
 				news.push_back(output);
 				neuron.output = output;
-			}
-
-			if (layer == (layers - 1))
-			{
-				float max = *std::max_element(news.begin(), news.end());
-				float sum = 0.0;
-
-				for (float& output : news)
-				{
-					output = std::exp(output - max);
-					sum += output;
-				}
-
-				int neuron = 0;
-				while (neuron < news.size())
-				{
-					news[neuron] /= sum;
-					network[layer][neuron].output = news[neuron];
-					neuron++;
-				}
 			}
 
 			prevs = news;

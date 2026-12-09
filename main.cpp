@@ -13,50 +13,78 @@
 
 #define EPOCHS 16
 
-int main()
+Network init()
 {
 	std::cout << "[INFO] Starting up Neurona...\n";
-	Network neurona({ 784, 64, 10 }, (float)0.05);
+	Network neurona({ 784, 128, 10 }, (float)0.05);
+	std::cout << "[OK] Neurona was started\n";
 	std::cout << "[INFO] Loading Neurona...\n";
 	if (neurona.load("save.net"))
 	{
 		std::cout << "[OK] Neurona was loaded\n";
 	}
+	return neurona;
+}
 
+void learn(Network& neurona)
+{
 	std::cout << "[INFO] Loading dataset...\n";
 	Parser parser("dataset.csv");
 	std::cout << "[OK] Dataset was loaded\n";
-	std::cout << "[INFO] Learning Neurona...\n";
+	std::cout << "[INFO] Learning Neurona...\n\n";
 	size_t size = parser.size;
 
-	int epoch = 0;
-	while (epoch < EPOCHS)
-	{
- 		int line = 0;
-		while (line < size)
-	 	{
-	 		std::vector<float> answers(10);
-			Parser::Line task = parser.tasks[line];
-	 		answers[task.answer] = 1;
-	 		neurona.learn(task.data, answers, 1);
-	 		line++;
-	 	}
+	 int epoch = 0;
+	 while (epoch < EPOCHS)
+	 {
+	 	int line = 0;
+	 	while (line < size)
+	  	{
+	  		std::vector<float> answers(10);
+	 		Parser::Line task = parser.tasks[line];
+	  		answers[task.answer] = 1;
+	  		neurona.learn(task.data, answers, 1);
+	  		line++;
+		}
 
-	 	std::cout << "[INFO] Epoch: " << epoch + 1 << "...\n";
-	 	neurona.save("save.net");
-	 	epoch++;
+		std::cout << "[OK] Epoch: " << epoch + 1 << "...\n";
+		neurona.save("save.net");
+		epoch++;
 	}
 
 	std::cout << "[OK] Neurona was trained\n";
-	std::cout << "[INFO] Starting up Window...\n";
+}
+
+int max(const std::vector<float>& result)
+{
+	int max = 0;
+	for (float output : result)
+	{
+		if (output > max)
+		{
+			auto pos = std::find(result.begin(), result.end(), *std::max_element(result.begin(), result.end()));
+			max = (int)std::distance(result.begin(), pos);
+		}
+	}
+	return max;
+}
+
+void loop(Network& neurona)
+{
+	std::cout << "[INFO] Starting up main loop...\n\n";
 
 	while (true)
 	{
-		Window window(28, 28, 20, 20, 25);
-		std::cout << "[OK] Window was loaded\n";
+		Window window(28, 28, 20, 20, 127);
 		neurona.think(window.get());
-		neurona.print();
+		std::cout << "[OK] Neurona say: " << max(neurona.get()) << std::endl;
 	}
+}
 
+int main()
+{
+	Network neurona = init();
+	// learn(neurona);
+	loop(neurona);
 	return 0;
 }

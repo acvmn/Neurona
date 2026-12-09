@@ -16,7 +16,7 @@ public:
         std::vector<float> result;
         for (Square& square : squares)
         {
-            result.push_back((float)(square.rgb / (float)256.0));
+            result.push_back((float)(square.rgb / (float)255.0));
         }
         return result;
     }
@@ -25,7 +25,7 @@ public:
     {
         for (Square& square : squares)
         {
-            std::cout << (float)(square.rgb / (float)256.0) << " ";
+            std::cout << (float)(square.rgb / (float)255.0) << " ";
         }
         std::cout << std::endl;
     }
@@ -61,10 +61,8 @@ public:
                 switch (event.type)
                 {
                 case sf::Event::Closed:
-                {
                     window.close();
                     break;
-                }
                 }
             }
 
@@ -75,36 +73,21 @@ public:
                 {
                     mouse.x = (int)(mouse.x / cell_width);
                     mouse.y = (int)(mouse.y / cell_height);
-                    window.clear(sf::Color::White);
+                    window.clear(sf::Color::Black);
 
-                    int y = -1;
-                    while (y < 2)
+                    if (mouse.y >= 0 and mouse.y < cells_y and mouse.x >= 0 and mouse.x < cells_x)
                     {
-                        if ((mouse.y + y) >= 0 and (mouse.y + y) < cells_y)
+                        if (sf::Mouse::isButtonPressed(sf::Mouse::Left))
                         {
-                            int x = -1;
-                            while (x < 2)
-                            {
-                                if ((mouse.x + x) >= 0 and (mouse.x + x) < cells_x)
-                                {
-                                    squares[mouse.x + x + ((mouse.y + y) * cells_x)].rgb = std::max(0, std::min(squares[mouse.x + x + ((mouse.y + y) * cells_x)].rgb + 25, 255));
-
-                                    if (sf::Mouse::isButtonPressed(sf::Mouse::Left))
-                                    {
-                                        squares[mouse.x + x + ((mouse.y + y) * cells_x)].rgb = std::max(0, std::min(squares[mouse.x + x + ((mouse.y + y) * cells_x)].rgb + force, 255));
-                                    }
-                                    else if (sf::Mouse::isButtonPressed(sf::Mouse::Right))
-                                    {
-                                        squares[mouse.x + x + ((mouse.y + y) * cells_x)].rgb = std::max(0, std::min(squares[mouse.x + x + ((mouse.y + y) * cells_x)].rgb - force, 255));
-                                    }
-
-                                    int rgb = squares[mouse.x + x + ((mouse.y + y) * cells_x)].rgb;
-                                    squares[mouse.x + x + ((mouse.y + y) * cells_x)].square.setFillColor(sf::Color(rgb, rgb, rgb));
-                                }
-                                x++;
-                            }
+                            squares[mouse.x + (mouse.y * cells_x)].rgb = std::max(0, std::min(squares[mouse.x + (mouse.y * cells_x)].rgb + force, 255));
                         }
-                        y++;
+                        else if (sf::Mouse::isButtonPressed(sf::Mouse::Right))
+                        {
+                            squares[mouse.x + (mouse.y * cells_x)].rgb = std::max(0, std::min(squares[mouse.x + (mouse.y * cells_x)].rgb - force, 255));
+                        }
+
+                        int rgb = squares[mouse.x + (mouse.y * cells_x)].rgb;
+                        squares[mouse.x + (mouse.y * cells_x)].square.setFillColor(sf::Color(rgb, rgb, rgb));
                     }
 
                     for (const Square& square : squares)
@@ -119,7 +102,6 @@ public:
             sf::sleep(sf::milliseconds(10));
         }
 
-        window.clear();
         window.close();
     }
 };
