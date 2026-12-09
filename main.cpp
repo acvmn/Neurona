@@ -75,7 +75,7 @@ void loop(Network& neurona)
 
 	while (true)
 	{
-		Window window(28, 28, 20, 20, 16);
+		Window window(28, 28, 8, 8, 24);
 		neurona.think(window.get());
 		std::cout << "[OK] Neurona say: " << max(neurona.get()) << std::endl;
 	}
