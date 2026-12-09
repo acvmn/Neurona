@@ -30,10 +30,10 @@ Neurona is a simple, easy‑to‑configure neural network, packaged in a single 
    
    ``` neurona.print(); ```
 
-# Tools teacher.h
- - To get the dataset, initialize the Teacher class by passing the dataset name as an argument. After that, your tasks and answers will be in the tasks vector in the class. Example:
+# Tools parser.h
+ - To get the dataset, initialize the Parser class by passing the dataset name as an argument. After that, your tasks and answers will be in the tasks vector in the class. Example:
 
-   ``` Teacher teacher("dataset.csv"); ```
+   ``` Parser parser("dataset.csv"); ```
 
 # Tools window.h
  - To create a window, call the Window method with your own name and pass arguments indicating the number of cells and their size. Example:
