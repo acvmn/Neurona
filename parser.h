@@ -24,23 +24,20 @@ public:
 			std::string line;
 			while (std::getline(in, line))
 			{
+				std::stringstream stream(line);
+				std::string token;
 				Line result;
 
-				result.answer = line.front() - 48;
-				int number = 0;
-
-				size_t symbol = 1;
-				while (symbol < line.length())
+				int col = 0;
+				while (std::getline(stream, token, ','))
 				{
-					if (line[symbol] == ',')
+					col++;
+					if (col == 1)
 					{
-						result.data.push_back((float)(number / 256.0));
-						number = 0;
-						symbol++;
+						result.answer = std::stoi(token);
+						continue;
 					}
-					number *= 10;
-					number += line[symbol] - 48;
-					symbol++;
+					result.data.push_back((float)(std::stoi(token) / 256.0));
 				}
 
 				tasks.push_back(result);

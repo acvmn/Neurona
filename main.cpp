@@ -1,5 +1,6 @@
 #include <vector>
 #include <fstream>
+#include <sstream>
 #include <iostream>
 #include <string>
 #include <random>
@@ -10,12 +11,12 @@
 #include "network.h"
 #include "window.h"
 
-#define EPOCHS 8
+#define EPOCHS 16
 
 int main()
 {
 	std::cout << "[INFO] Starting up Neurona...\n";
-	Network neurona({ 784, 64, 10 }, (float)0.001);
+	Network neurona({ 784, 64, 10 }, (float)0.05);
 	std::cout << "[INFO] Loading Neurona...\n";
 	if (neurona.load("save.net"))
 	{
@@ -38,11 +39,10 @@ int main()
 			Parser::Line task = parser.tasks[line];
 	 		answers[task.answer] = 1;
 	 		neurona.learn(task.data, answers, 1);
-			neurona.print();
 	 		line++;
 	 	}
 
-	 	std::cout << "[INFO] Epoch: " << epoch << "...\n";
+	 	std::cout << "[INFO] Epoch: " << epoch + 1 << "...\n";
 	 	neurona.save("save.net");
 	 	epoch++;
 	}

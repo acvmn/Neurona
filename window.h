@@ -14,18 +14,18 @@ public:
     std::vector<float> get()
     {
         std::vector<float> result;
-        for (Square square : squares)
+        for (Square& square : squares)
         {
-            result.push_back((float)(square.rgb / 255.0));
+            result.push_back((float)(square.rgb / (float)256.0));
         }
         return result;
     }
 
     void print()
     {
-        for (Square square : squares)
+        for (Square& square : squares)
         {
-            std::cout << square.rgb / 255.0 << " ";
+            std::cout << (float)(square.rgb / (float)256.0) << " ";
         }
         std::cout << std::endl;
     }
