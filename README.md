@@ -1,5 +1,5 @@
 # Neurona
-Neurona is a simple, easy‑to‑configure neural network, packaged in a single class. The project now includes a built‑in, simple graphic editor for learning about neural networks.
+Neurona is a simple, easy‑to‑configure neural network, packaged in a single class. The project now includes a built‑in, simple graphic editor for learning neural network.
 
 # Tools neurona.h
  - To get started, initialize the class Network with your name and pass the layers and learning rate to it. Example:
@@ -12,7 +12,7 @@ Neurona is a simple, easy‑to‑configure neural network, packaged in a single 
    
  - To calculate the response, call the thinking method with the passed input data. Example:
    
-   ``` neurona.thinking({ 0, 1 }); ```
+   ``` neurona.think({ 0, 1 }); ```
 
  - To save the neural network, use the save method and pass the file name as an argument. Example:
    
@@ -30,10 +30,10 @@ Neurona is a simple, easy‑to‑configure neural network, packaged in a single 
    
    ``` neurona.print(); ```
 
-# Tools teacher.h
- - To get the dataset, initialize the Teacher class by passing the dataset name as an argument. After that, your tasks and answers will be in the tasks vector in the class. Example:
+# Tools parser.h
+ - To get the dataset, initialize the Parser class by passing the dataset name as an argument. After that, your tasks and answers will be in the tasks vector in the class. Example:
 
-   ``` Teacher teacher("dataset.csv"); ```
+   ``` Parser parser("dataset.csv"); ```
 
 # Tools window.h
  - To create a window, call the Window method with your own name and pass arguments indicating the number of cells and their size. Example:
