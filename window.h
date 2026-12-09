@@ -11,12 +11,12 @@ private:
 
     std::vector<Square> squares;
 public:
-    std::vector<double> get()
+    std::vector<float> get()
     {
-        std::vector<double> result;
+        std::vector<float> result;
         for (Square square : squares)
         {
-            result.push_back(square.rgb / 255.0);
+            result.push_back((float)(square.rgb / 255.0));
         }
         return result;
     }

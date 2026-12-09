@@ -1,6 +1,6 @@
 git add "main.cpp"
 git add "network.h"
-git add "teacher.h"
+git add "parser.h"
 git add "window.h"
 git add "push.bat"
 git add "README.md"
