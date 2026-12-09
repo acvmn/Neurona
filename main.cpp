@@ -7,9 +7,9 @@
 #include <bitset>
 #include <SFML/Graphics.hpp>
 
-#include "parser.h"
-#include "network.h"
-#include "window.h"
+#include "parser.hpp"
+#include "network.hpp"
+#include "window.hpp"
 
 #define EPOCHS 16
 

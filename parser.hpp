@@ -1,0 +1,54 @@
+#pragma once
+
+class Parser
+{
+public:
+	struct Line
+	{
+		int answer = 0;
+		std::vector<float> data;
+	};
+
+	std::vector<Line> tasks;
+
+	bool loaded = false;
+	size_t size = 0;
+
+	Parser(const std::string& name)
+	{
+		std::ifstream in;
+
+		in.open(name.c_str());
+		if (in.is_open())
+		{
+			std::string line;
+			while (std::getline(in, line))
+			{
+				std::stringstream stream(line);
+				std::string token;
+				Line result;
+
+				int col = 0;
+				while (std::getline(stream, token, ','))
+				{
+					col++;
+					if (col == 1)
+					{
+						result.answer = std::stoi(token);
+						continue;
+					}
+					result.data.push_back((float)(std::stoi(token) / 256.0));
+				}
+
+				tasks.push_back(result);
+				size++;
+			}
+			in.close();
+			loaded = true;
+		}
+		else
+		{
+			std::cout << "[ERROR] " << __FUNCTION__ << ": Unsuccesfull reading from dataset\n";
+		}
+	}
+};
