@@ -1,6 +1,9 @@
 # Neurona
 Neurona is a simple, easy‑to‑configure neural network, packaged in a single class. The project now includes a built‑in, simple graphic editor for learning neural network.
 
+# Starting up
+To test the neural network, add the required files from the repository (including save.net) to a new empty C++ project in Visual Studio. Then, to make the neural network faster, switch the compilation mode to Release and run it with F5. After that, a graphical window and the console will launch. To train the neural network on your own dataset, remove the comment at the entry point in the main.cpp file (after deleting the old save.net), and configure the layers, epochs, learning rate, and the names of the dataset and save files.
+
 # Tools neurona.h
  - To get started, initialize the class Network with your name and pass the layers and learning rate to it. Example:
    
