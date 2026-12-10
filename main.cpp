@@ -11,7 +11,7 @@
 #include "network.hpp"
 #include "window.hpp"
 
-#define EPOCHS 16
+#define EPOCHS 32
 
 Network init()
 {
@@ -84,7 +84,7 @@ void loop(Network& neurona)
 int main()
 {
 	Network neurona = init();
-	// learn(neurona);
+	learn(neurona);
 	loop(neurona);
 	return 0;
 }
