@@ -123,7 +123,6 @@ public:
 		while (layer < layers)
 		{
 			std::vector<float> news;
-			news.reserve(network[layer].size());
 
 			for (Neuron& neuron : network[layer])
 			{
