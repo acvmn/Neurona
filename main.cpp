@@ -84,7 +84,7 @@ void loop(Network& neurona)
 int main()
 {
 	Network neurona = init();
-	learn(neurona);
+	// learn(neurona);
 	loop(neurona);
 	return 0;
 }
