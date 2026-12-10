@@ -92,11 +92,11 @@ public:
                                     }
                                     else if ((x > 0 and y == 0) or (x < 0 and y == 0) or (x == 0 and y < 0) or (x == 0 and y > 0))
                                     {
-                                        pixel = force / 2;
+                                        pixel = force / 4;
                                     }
                                     else if ((x > 0 and y > 0) or (x < 0 and y < 0) or (x > 0 and y < 0) or (x < 0 and y > 0))
                                     {
-                                        pixel = force / 8;
+                                        pixel = force / 16;
                                     }
 
                                     if (sf::Mouse::isButtonPressed(sf::Mouse::Left))

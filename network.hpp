@@ -5,53 +5,60 @@ class Network
 private:
 	void correct(const std::vector<float>& answers)
 	{
-		int neuron = 0;
-		while (neuron < network.back().size())
-		{
-			float output = network.back()[neuron].output;
-			network.back()[neuron].error = answers[neuron] - output;
-			neuron++;
-		}
-
-		int layer = (int)layers - 2;
-		while (layer >= 0)
+		if (answers.size() <= Network::outputs)
 		{
 			int neuron = 0;
-			while (neuron < network[layer].size())
+			while (neuron < network.back().size())
 			{
-				float error = 0;
-
-				int next = 0;
-				while (next < network[layer + 1].size())
-				{
-					error += network[layer + 1][next].error * network[layer + 1][next].weights[neuron];
-					next++;
-				}
-
-				network[layer][neuron].error = error * dsigmoid(network[layer][neuron].output);
+				float output = network.back()[neuron].output;
+				network.back()[neuron].error = answers[neuron] - output;
 				neuron++;
 			}
-			layer--;
+
+			int layer = (int)layers - 2;
+			while (layer >= 0)
+			{
+				int neuron = 0;
+				while (neuron < network[layer].size())
+				{
+					float error = 0;
+
+					int next = 0;
+					while (next < network[layer + 1].size())
+					{
+						error += network[layer + 1][next].error * network[layer + 1][next].weights[neuron];
+						next++;
+					}
+
+					network[layer][neuron].error = error * dsigmoid(network[layer][neuron].output);
+					neuron++;
+				}
+				layer--;
+			}
+
+			layer = 0;
+			while (layer < layers)
+			{
+				int neuron = 0;
+				while (neuron < network[layer].size())
+				{
+					network[layer][neuron].bias += Network::learning * network[layer][neuron].error;
+
+					int weight = 0;
+					while (weight < network[layer][neuron].weights.size())
+					{
+						network[layer][neuron].weights[weight] += Network::learning * network[layer][neuron].error * network[layer][neuron].inputs[weight];
+						weight++;
+					}
+
+					neuron++;
+				}
+				layer++;
+			}
 		}
-
-		layer = 0;
-		while (layer < layers)
+		else
 		{
-			int neuron = 0;
-			while (neuron < network[layer].size())
-			{
-				network[layer][neuron].bias += Network::learning * network[layer][neuron].error;
-
-				int weight = 0;
-				while (weight < network[layer][neuron].weights.size())
-				{
-					network[layer][neuron].weights[weight] += Network::learning * network[layer][neuron].error * network[layer][neuron].inputs[weight];
-					weight++;
-				}
-
-				neuron++;
-			}
-			layer++;
+			std::cout << "[ERROR] " << __FUNCTION__ << ": Invalid input data\n";
 		}
 	}
 
@@ -119,30 +126,37 @@ public:
 	{
 		std::vector<float> prevs = inputs;
 
-		int layer = 0;
-		while (layer < layers)
+		if (inputs.size() <= Network::inputs)
 		{
-			std::vector<float> news;
-
-			for (Neuron& neuron : network[layer])
+			int layer = 0;
+			while (layer < layers)
 			{
-				float output = neuron.bias;
+				std::vector<float> news;
 
-				int weight = 0;
-				while (weight < prevs.size())
+				for (Neuron& neuron : network[layer])
 				{
-					neuron.inputs[weight] = prevs[weight];
-					output += prevs[weight] * neuron.weights[weight];
-					weight++;
+					float output = neuron.bias;
+
+					int weight = 0;
+					while (weight < prevs.size())
+					{
+						neuron.inputs[weight] = prevs[weight];
+						output += prevs[weight] * neuron.weights[weight];
+						weight++;
+					}
+					output = sigmoid(output);
+
+					news.push_back(output);
+					neuron.output = output;
 				}
-				output = sigmoid(output);
 
-				news.push_back(output);
-				neuron.output = output;
+				prevs = news;
+				layer++;
 			}
-
-			prevs = news;
-			layer++;
+		}
+		else
+		{
+			std::cout << "[ERROR] " << __FUNCTION__ << ": Invalid input data\n";
 		}
 	}
 
