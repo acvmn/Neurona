@@ -37,7 +37,7 @@ Neurona is a simple, easy‑to‑configure neural network, packaged in a single 
 
 # Tools window.h
  - To create a window, call the Window method with your own name and pass arguments indicating the number of cells and their size. Example:
-   ``` Window window(28, 28, 20, 20, 25); ```
+   ``` Window window(28, 28, 8, 8, 64); ```
 
  - To get the latest output data as an array, call the get method. Example:
    
