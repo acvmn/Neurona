@@ -3,65 +3,6 @@
 class Network
 {
 private:
-	void correct(const std::vector<float>& answers)
-	{
-		if (answers.size() <= Network::outputs)
-		{
-			int neuron = 0;
-			while (neuron < network.back().size())
-			{
-				float output = network.back()[neuron].output;
-				network.back()[neuron].error = answers[neuron] - output;
-				neuron++;
-			}
-
-			int layer = (int)layers - 2;
-			while (layer >= 0)
-			{
-				int neuron = 0;
-				while (neuron < network[layer].size())
-				{
-					float error = 0;
-
-					int next = 0;
-					while (next < network[layer + 1].size())
-					{
-						error += network[layer + 1][next].error * network[layer + 1][next].weights[neuron];
-						next++;
-					}
-
-					network[layer][neuron].error = error * dsigmoid(network[layer][neuron].output);
-					neuron++;
-				}
-				layer--;
-			}
-
-			layer = 0;
-			while (layer < layers)
-			{
-				int neuron = 0;
-				while (neuron < network[layer].size())
-				{
-					network[layer][neuron].bias += Network::learning * network[layer][neuron].error;
-
-					int weight = 0;
-					while (weight < network[layer][neuron].weights.size())
-					{
-						network[layer][neuron].weights[weight] += Network::learning * network[layer][neuron].error * network[layer][neuron].inputs[weight];
-						weight++;
-					}
-
-					neuron++;
-				}
-				layer++;
-			}
-		}
-		else
-		{
-			std::cout << "[ERROR] " << __FUNCTION__ << ": Invalid input data\n";
-		}
-	}
-
 	float sigmoid(float x)
 	{
 		return (float)1.0 / ((float)1.0 + std::exp(-x));
@@ -122,6 +63,65 @@ public:
 		}
 	}
 
+	void correct(const std::vector<float>& answers)
+	{
+		if (answers.size() <= Network::outputs)
+		{
+			int neuron = 0;
+			while (neuron < network.back().size())
+			{
+				float output = network.back()[neuron].output;
+				network.back()[neuron].error = answers[neuron] - output;
+				neuron++;
+			}
+
+			int layer = (int)layers - 2;
+			while (layer >= 0)
+			{
+				int neuron = 0;
+				while (neuron < network[layer].size())
+				{
+					float error = 0;
+
+					int next = 0;
+					while (next < network[layer + 1].size())
+					{
+						error += network[layer + 1][next].error * network[layer + 1][next].weights[neuron];
+						next++;
+					}
+
+					network[layer][neuron].error = error * dsigmoid(network[layer][neuron].output);
+					neuron++;
+				}
+				layer--;
+			}
+
+			layer = 0;
+			while (layer < layers)
+			{
+				int neuron = 0;
+				while (neuron < network[layer].size())
+				{
+					network[layer][neuron].bias += Network::learning * network[layer][neuron].error;
+
+					int weight = 0;
+					while (weight < network[layer][neuron].weights.size())
+					{
+						network[layer][neuron].weights[weight] += Network::learning * network[layer][neuron].error * network[layer][neuron].inputs[weight];
+						weight++;
+					}
+
+					neuron++;
+				}
+				layer++;
+			}
+		}
+		else
+		{
+			std::cout << "[ERROR] " << __FUNCTION__ << ": Invalid input data\n";
+		}
+	}
+
 	void think(const std::vector<float>& inputs)
 	{
 		std::vector<float> prevs = inputs;
@@ -169,6 +169,7 @@ public:
 			{
 				for (Neuron& neuron : layer)
 				{
+					in.read(reinterpret_cast<char*>(&neuron.output), sizeof(neuron.output));
 					for (float& weight : neuron.weights)
 					{
 						in.read(reinterpret_cast<char*>(&weight), sizeof(weight));
@@ -193,6 +194,7 @@ public:
 		{
 			for (std::vector<Neuron>& layer : network) {
 				for (Neuron& neuron : layer) {
+					out.write(reinterpret_cast<const char*>(&neuron.output), sizeof(neuron.output));
 					for (float& weight : neuron.weights) {
 						out.write(reinterpret_cast<const char*>(&weight), sizeof(weight));
 					}

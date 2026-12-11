@@ -16,7 +16,7 @@
 Network init()
 {
 	std::cout << "[INFO] Starting up Neurona...\n";
-	Network neurona({ 784, 128, 10 }, (float)0.05);
+	Network neurona({ 784, 256, 10 }, (float)0.05);
 	std::cout << "[OK] Neurona was started\n";
 	std::cout << "[INFO] Loading Neurona...\n";
 	if (neurona.load("save.net"))
@@ -55,7 +55,7 @@ void learn(Network& neurona)
 	std::cout << "[OK] Neurona was trained\n";
 }
 
-int max(const std::vector<float>& result)
+int result(const std::vector<float>& result)
 {
 	int max = 0;
 	for (float output : result)
@@ -75,9 +75,9 @@ void loop(Network& neurona)
 
 	while (true)
 	{
-		Window window(28, 28, 8, 8, 64);
+		Window window(28, 28, 16, 16, 64);
 		neurona.think(window.get());
-		std::cout << "[OK] Neurona say: " << max(neurona.get()) << std::endl;
+		std::cout << "[OK] Neurona say: " << result(neurona.get()) << std::endl;
 	}
 }
 

@@ -16,7 +16,7 @@ public:
         std::vector<float> result;
         for (Square& square : squares)
         {
-            result.push_back((float)(square.rgb / (float)255.0));
+            result.push_back(square.rgb / (float)255.0);
         }
         return result;
     }
@@ -25,7 +25,7 @@ public:
     {
         for (Square& square : squares)
         {
-            std::cout << (float)(square.rgb / (float)255.0) << " ";
+            std::cout << square.rgb / 255.0 << " ";
         }
         std::cout << std::endl;
     }
