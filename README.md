@@ -4,7 +4,12 @@ Neurona is a simple, easy‑to‑configure neural network, packaged in a single 
 # Starting up
 To test the neural network, add the required files from the repository (including save.net) to a new empty C++ project in Visual Studio. Then, to make the neural network faster, switch the compilation mode to Release and run it with F5. After that, a graphical window and the console will launch. To train the neural network on your own dataset, remove the comment at the entry point in the main.cpp file (after deleting the old save.net), and configure the layers, epochs, learning rate, and the names of the dataset and save files.
 
-# Tools neurona.h
+# Files
+ - network.h - file of neural network
+ - parser.h - parser CSV files
+ - window.h - editor of images
+
+# Methods network.h
  - To get started, initialize the class Network with your name and pass the layers and learning rate to it. Example:
    
    ``` Network neurona({ 784, 256, 10 }, (float)0.05); ```
@@ -37,12 +42,12 @@ To test the neural network, add the required files from the repository (includin
    
    ``` neurona.print(); ```
 
-# Tools parser.h
+# Methods parser.h
  - To get the dataset, initialize the Parser class by passing the dataset name as an argument. After that, your tasks and answers will be in the tasks vector in the class. Example:
 
    ``` Parser parser("dataset.csv"); ```
 
-# Tools window.h
+# Methods window.h
  - To create a window, call the Window method with your own name and pass arguments indicating the number of cells and their size. Example:
    ``` Window window(28, 28, 8, 8, 64); ```
 
