@@ -7,15 +7,19 @@ To test the neural network, add the required files from the repository (includin
 # Tools neurona.h
  - To get started, initialize the class Network with your name and pass the layers and learning rate to it. Example:
    
-   ``` Network neurona({ 784, 128, 10 }, (float)0.05); ```
+   ``` Network neurona({ 784, 256, 10 }, (float)0.05); ```
    
- - To train the neural network, call the train method and pass the input data, answers, and the number of epochs. Example:
+ - To train the neural network, call the learn method and pass the input data, answers, and the number of epochs. Example:
    
    ``` neurona.learn(task.data, answers, 1); ```
+
+ - To correct weights and bias, call the correct method with the passed answers data. Example:
+   
+   ``` neurona.correct(answers); ```
    
  - To calculate the response, call the thinking method with the passed input data. Example:
    
-   ``` neurona.think({ 0, 1 }); ```
+   ``` neurona.think(window.get()); ```
 
  - To save the neural network, use the save method and pass the file name as an argument. Example:
    
