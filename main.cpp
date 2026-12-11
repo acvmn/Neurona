@@ -29,30 +29,34 @@ Network init()
 void learn(Network& neurona)
 {
 	std::cout << "[INFO] Loading dataset...\n";
-	Parser parser("dataset.csv");
-	std::cout << "[OK] Dataset was loaded\n";
-	std::cout << "[INFO] Learning Neurona...\n\n";
-	size_t size = parser.size;
+	Parser parser("");
+	if (parser.loaded)
+	{
+		std::cout << "[OK] Dataset was loaded\n";
 
-	 int epoch = 0;
-	 while (epoch < EPOCHS)
-	 {
-	 	int line = 0;
-	 	while (line < size)
-	  	{
-	  		std::vector<float> answers(10);
-	 		Parser::Line task = parser.tasks[line];
-	  		answers[task.answer] = 1;
-	  		neurona.learn(task.data, answers, 1);
-	  		line++;
+		std::cout << "[INFO] Learning Neurona...\n\n";
+		size_t size = parser.size;
+
+		int epoch = 0;
+		while (epoch < EPOCHS)
+		{
+			int line = 0;
+			while (line < size)
+			{
+				std::vector<float> answers(10);
+				Parser::Line task = parser.tasks[line];
+				answers[task.answer] = 1;
+				neurona.learn(task.data, answers, 1);
+				line++;
+			}
+
+			std::cout << "[OK] Epoch: " << epoch + 1 << "...\n";
+			neurona.save("save.net");
+			epoch++;
 		}
 
-		std::cout << "[OK] Epoch: " << epoch + 1 << "...\n";
-		neurona.save("save.net");
-		epoch++;
+		std::cout << "[OK] Neurona was trained\n";
 	}
-
-	std::cout << "[OK] Neurona was trained\n";
 }
 
 int result(const std::vector<float>& result)
@@ -84,7 +88,7 @@ void loop(Network& neurona)
 int main()
 {
 	Network neurona = init();
-	// learn(neurona);
+	learn(neurona);
 	loop(neurona);
 	return 0;
 }
