@@ -36,10 +36,7 @@ public:
 		Network neurona({ 784, 256, 10 }, (float)0.05);
 		std::cout << "[OK] Neurona was started\n";
 		std::cout << "[INFO] Loading Neurona...\n";
-		if (neurona.load("Numbers/save.net"))
-		{
-			std::cout << "[OK] Neurona was loaded\n";
-		}
+		std::cout << neurona.load("Numbers/save.bin") ? "[OK] Neurona was loaded\n" : "";
 		return neurona;
 	}
 
@@ -68,7 +65,7 @@ public:
 				}
 
 				std::cout << "[OK] Epoch: " << epoch + 1 << "...\n";
-				network.save("save.net");
+				network.save("Numbers/save.bin");
 				epoch++;
 			}
 
