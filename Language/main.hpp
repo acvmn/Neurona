@@ -8,27 +8,17 @@
 #include <random>
 #include <bitset>
 #include <map>
+#include <cstdlib>
 
 #include "network.hpp"
 #include "parser.hpp"
 
+#define EPOCHS 4
+#define WINDOW 8
+
 class Language
 {
 private:
-	int result(const std::vector<float>& result)
-	{
-		int max = 0;
-		for (float output : result)
-		{
-			if (output > max)
-			{
-				auto pos = std::find(result.begin(), result.end(), *std::max_element(result.begin(), result.end()));
-				max = (int)std::distance(result.begin(), pos);
-			}
-		}
-		return max;
-	}
-
 	std::map<std::string, int> id;
 	std::vector<std::string> chars;
 	std::vector<int> data;
@@ -39,53 +29,43 @@ private:
 public:
 	Network init()
 	{
-		std::cout << "[INFO] Starting up Neurona...\n";
-		Network neurona({ 64, 32, 16, 8 }, (float)0.05);
-		std::cout << "[OK] Neurona was started\n";
-		std::cout << "[INFO] Loading Neurona...\n";
-		std::cout << (neurona.load("Language/save.net") ? "[OK] Neurona was loaded\n" : "");
+		system("chcp 1251");
 
-		std::cout << "[INFO] Loading dataset...\n";
-		Parser parser("Language/dataset.txt");
+		std::cout << "[INFO] Loading vocab...\n";
+		Parser parser("Language/vocab.bin");
+		std::cout << (parser.loaded ? "[OK] Vocab was loaded\n" : (parser.read("Language/dataset.txt") and parser.save() ? "[OK] Vocab was created\n" : ""));
 		id = parser.data.id;
 		chars = parser.data.chars;
 		data = parser.data.data;
-		std::cout << (parser.loaded ? "[OK] Dataset was loaded\n" : "");
-		std::cout << "[INFO] Loading vocab...\n";
-		std::cout << (parser.load("Language/vocab.bin") ? "[OK] Vocab was loaded\n" : (parser.save("Language/vocab.bin") ? "[OK] Vocab was saved\n" : ""));
+
+		std::cout << "[INFO] Starting up Neurona...\n";
+		Network neurona({ WINDOW * (size_t)chars.size(), 128, (size_t)chars.size() }, 0.05f);
+		std::cout << "[OK] Neurona was started\n";
+		std::cout << "[INFO] Loading Neurona...\n";
+		std::cout << (neurona.load("Language/save.bin") ? "[OK] Neurona was loaded\n" : "");
 
 		return neurona;
 	}
 
-	void learn(Network& network, int window)
+	void learn(Network& network)
 	{
 		std::cout << "[INFO] Learning Neurona...\n\n";
 		int epoch = 0;
-		while (epoch < 128)
+		while (epoch < EPOCHS)
 		{
 			int pos = 0;
-			while (pos + window < data.size())
+			while (pos + WINDOW < data.size())
 			{
-				int shift = 0;
-				std::vector<float> inputs;
-				while (shift < window)
+				std::vector<float> inputs(WINDOW * chars.size(), 0.0f);
+				int input = 0;
+				while (input < WINDOW)
 				{
-					int bit = 8;
-					while (bit > 0)
-					{
-						bit--;
-						inputs.push_back((float)((data[pos + shift] >> bit) & 1));
-					}
-					shift++;
+					inputs[input * chars.size() + data[pos + input]] = 1.0f;
+					input++;
 				}
 
-				std::vector<float> answers;
-				int bit = 8;
-				while (bit > 0)
-				{
-					bit--;
-					answers.push_back((float)((data[pos + shift] >> bit) & 1));
-				}
+				std::vector<float> answers(chars.size(), 0.0f);
+				answers[data[pos + WINDOW]] = 1.0f;
 
 				network.learn(inputs, answers, 1);
 
@@ -93,23 +73,23 @@ public:
 			}
 
 			std::cout << "[OK] Epoch: " << epoch + 1 << "...\n";
-			network.save("Language/save.net");
+			network.save("Language/save.bin");
 			epoch++;
 		}
 	}
 
-	void loop(Network& network, int window)
+	void loop(Network& network)
 	{
 		std::cout << "[INFO] Starting up main loop...\n\n";
-		setlocale(LC_ALL, "");
 
 		while (true)
 		{
 			std::string input;
 			std::getline(std::cin, input);
+			std::cout << "\n";
 
 			int space = id.count(" ") ? id.at(" ") : 0;
-			std::vector<int> ctx(window, space);
+			std::vector<int> ctx(WINDOW, space);
 
 			size_t pos = 0;
 			while (pos < input.size())
@@ -134,34 +114,28 @@ public:
 			int letter = 0;
 			while (letter < 256)
 			{
-				std::vector<float> inputs;
-				for (int code : ctx)
+				std::vector<float> inputs(WINDOW * chars.size(), 0.0f);
+				int input = 0;
+				while (input < WINDOW)
 				{
-					int bit = 8;
-					while (bit > 0)
-					{
-						bit--;
-						inputs.push_back((int)((code >> bit) & 1));
-					}
+					inputs[input * chars.size() + ctx[input]] = 1.0f;
+					input++;
 				}
 
 				network.think(inputs);
 				std::vector<float> output = network.get();
 
-				int code = 0;
-				for (float v : output)
+				static std::mt19937 rng(std::random_device{}());
+				for (float& v : output)
 				{
-					code = (code << 1) | (v > 0.5f ? 1 : 0);
+					v = v * v;
 				}
+				std::discrete_distribution<int> gen(output.begin(), output.end());
+				int code = gen(rng);
 
 				if (code >= (int)chars.size())
 				{
 					code = space;
-				}
-
-				if (chars[code] == "\n")
-				{
-					break;
 				}
 
 				std::cout << chars[code] << std::flush;
@@ -172,7 +146,7 @@ public:
 				letter++;
 			}
 
-			std::cout << "\n";
+			std::cout << "\n\n";
 		}
 	}
 };

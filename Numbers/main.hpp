@@ -33,7 +33,7 @@ public:
 	Network init()
 	{
 		std::cout << "[INFO] Starting up Neurona...\n";
-		Network neurona({ 784, 256, 10 }, (float)0.05);
+		Network neurona({ 784, 256, 10 }, 0.05f);
 		std::cout << "[OK] Neurona was started\n";
 		std::cout << "[INFO] Loading Neurona...\n";
 		std::cout << neurona.load("Numbers/save.bin") ? "[OK] Neurona was loaded\n" : "";

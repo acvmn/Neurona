@@ -4,7 +4,7 @@ int main()
 {
 	Language language;
 	Network network = language.init();
-	language.learn(network, 8);
-	language.loop(network, 8);
+	// language.learn(network);
+	language.loop(network);
 	return 0;
 }

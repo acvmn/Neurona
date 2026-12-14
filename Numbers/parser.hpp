@@ -37,7 +37,7 @@ public:
 						result.answer = std::stoi(token);
 						continue;
 					}
-					result.data.push_back((float)(std::stoi(token) / 256.0));
+					result.data.push_back(std::stoi(token) / 256.0f);
 				}
 
 				tasks.push_back(result);

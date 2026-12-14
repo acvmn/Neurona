@@ -5,12 +5,12 @@ class Network
 private:
 	float sigmoid(float x)
 	{
-		return (float)1.0 / ((float)1.0 + std::exp(-x));
+		return 1.0f / (1.0f + std::exp(-x));
 	}
 
 	float dsigmoid(float x)
 	{
-		return x * ((float)1.0 - x);
+		return x * (1.0f - x);
 	}
 
 	struct Neuron
@@ -25,7 +25,7 @@ private:
 		{
 			std::random_device random;
 			std::mt19937 seed(random());
-			std::uniform_real_distribution<float> gen((float)(-0.1), (float)(0.1));
+			std::uniform_real_distribution<float> gen(-0.1f, 0.1f);
 
 			inputs.resize(size, 0);
 			weights.resize(size);
