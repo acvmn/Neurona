@@ -1,6 +1,6 @@
 git add "main.cpp"
-git add "Language"
-git add "Numbers"
+git add "Language/"
+git add "Numbers/"
 git add "push.bat"
 git add "README.md"
 git commit -m "upd"
