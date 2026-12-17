@@ -49,13 +49,13 @@ public:
 
 	void learn(Network& network)
 	{
-		std::cout << "[INFO] Creating vocab...\n";
+		std::cout << "[INFO] Loading dataset...\n";
 		Parser parser("Language/vocab.bin");
 		parser.read("Language/dataset.txt");
 		id = parser.data.id;
 		chars = parser.data.chars;
 		data = parser.data.data;
-		std::cout << (parser.loaded ? "[OK] Vocab was created\n" : "");
+		std::cout << (parser.loaded ? "[OK] Dataset was loaded\n" : "");
 
 		std::cout << "[INFO] Learning Neurona...\n\n";
 

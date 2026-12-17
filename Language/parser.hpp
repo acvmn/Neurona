@@ -63,7 +63,6 @@ public:
 				data.chars.push_back(ch);
 			}
 			data.data.push_back(data.id[ch]);
-			loaded = true;
 		}
 
 		return true;
@@ -83,7 +82,7 @@ public:
 				out.write(letter.data(), len);
 			}
 			out.close();
-			return out.good();
+			return true;
 		}
 		else
 		{
@@ -152,10 +151,12 @@ public:
 			content.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
 			loaded = create();
 			in.close();
+			return true;
 		}
 		else
 		{
 			std::cout << "[ERROR] " << __FUNCTION__ << ": Unsuccesfull reading from dataset\n";
+			return false;
 		}
 	}
 };
