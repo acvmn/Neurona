@@ -14,6 +14,8 @@ public:
 	bool loaded = false;
 	size_t size = 0;
 
+	Parser() = default;
+
 	Parser(const std::string& name, char separate)
 	{
 		std::ifstream in;

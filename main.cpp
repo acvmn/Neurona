@@ -2,9 +2,8 @@
 
 int main()
 {
-	Language language;
-	Network network = language.init();
-	// language.learn(network);
-	language.loop(network);
+	Language language("Language/save.bin", "Language/vocab.bin", "Language/dataset.txt");
+	// language.learn();
+	language.loop();
 	return 0;
 }

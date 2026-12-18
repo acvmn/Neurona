@@ -13,45 +13,51 @@
 #include "network.hpp"
 #include "parser.hpp"
 
-#define EPOCHS 4
-#define WINDOW 8
+#define EPOCHS 16
+#define WINDOW 16
+#define LETTERS 256
 
 class Language
 {
 private:
-	std::map<std::string, int> id;
-	std::vector<std::string> chars;
+	std::map<char, int> id;
+	std::vector<char> chars;
 	std::vector<int> data;
 
 	std::ofstream out;
 	std::ifstream in;
+	Parser parser;
+	Network network;
+
+	std::string save;
+	std::string dataset;
 	bool loaded = false;
 public:
-	Network init()
+	Language(const std::string& save, const std::string& vocab, const std::string& dataset)
 	{
 		system("chcp 1251");
+		Language::save = save;
+		Language::dataset = dataset;
 
 		std::cout << "[INFO] Loading vocab...\n";
-		Parser parser("Language/vocab.bin");
-		std::cout << (parser.loaded ? "[OK] Vocab was loaded\n" : (parser.read("Language/dataset.txt") and parser.save() ? "[OK] Vocab was created\n" : ""));
+		parser = Parser(vocab);
+		std::cout << (parser.loaded ? "[OK] Vocab was loaded\n" : (parser.read(dataset) and parser.create() and parser.save(vocab) ? "[OK] Vocab was created\n" : ""));
 		id = parser.data.id;
 		chars = parser.data.chars;
 		data = parser.data.data;
 
 		std::cout << "[INFO] Starting up Neurona...\n";
-		Network neurona({ WINDOW * (size_t)chars.size(), 128, (size_t)chars.size() }, 0.05f);
+		network = Network({ WINDOW * (size_t)chars.size(), 256, (size_t)chars.size() }, 0.05f);
 		std::cout << "[OK] Neurona was started\n";
 		std::cout << "[INFO] Loading Neurona...\n";
-		std::cout << (neurona.load("Language/save.bin") ? "[OK] Neurona was loaded\n" : "");
-
-		return neurona;
+		std::cout << (network.load(save) ? "[OK] Neurona was loaded\n" : "");
 	}
 
-	void learn(Network& network)
+	void learn()
 	{
 		std::cout << "[INFO] Loading dataset...\n";
-		Parser parser("Language/vocab.bin");
-		parser.read("Language/dataset.txt");
+		parser.read(dataset);
+		parser.create();
 		id = parser.data.id;
 		chars = parser.data.chars;
 		data = parser.data.data;
@@ -82,12 +88,12 @@ public:
 			}
 
 			std::cout << "[OK] Epoch: " << epoch + 1 << "...\n";
-			network.save("Language/save.bin");
+			network.save(save);
 			epoch++;
 		}
 	}
 
-	void loop(Network& network)
+	void loop()
 	{
 		std::cout << "[INFO] Starting up main loop...\n\n";
 
@@ -97,37 +103,24 @@ public:
 			std::getline(std::cin, input);
 			std::cout << "\n";
 
-			int space = id.count(" ") ? id.at(" ") : 0;
-			std::vector<int> ctx(WINDOW, space);
+			std::vector<int> window(WINDOW);
 
 			size_t pos = 0;
 			while (pos < input.size())
 			{
-				size_t len = 1;
-				while (pos + len < input.size() and (input[pos + len] & 192) == 128)
-				{
-					len++;
-				}
-				auto it = id.find(input.substr(pos, len));
-				pos += len;
-
-				if (it == id.end())
-				{
-					continue;
-				}
-				ctx.erase(ctx.begin());
-				ctx.push_back(it->second);
+				window.erase(window.begin());
+				window.push_back(id.find(input[pos])->second);
+				pos++;
 			}
 
-			std::string result;
 			int letter = 0;
-			while (letter < 256)
+			while (letter < LETTERS)
 			{
 				std::vector<float> inputs(WINDOW * chars.size(), 0.0f);
 				int input = 0;
 				while (input < WINDOW)
 				{
-					inputs[input * chars.size() + ctx[input]] = 1.0f;
+					inputs[input * chars.size() + window[input]] = 1.0f;
 					input++;
 				}
 
@@ -142,16 +135,10 @@ public:
 				std::discrete_distribution<int> gen(output.begin(), output.end());
 				int code = gen(rng);
 
-				if (code >= (int)chars.size())
-				{
-					code = space;
-				}
-
 				std::cout << chars[code] << std::flush;
-				result += chars[code];
 
-				ctx.erase(ctx.begin());
-				ctx.push_back(code);
+				window.erase(window.begin());
+				window.push_back(code);
 				letter++;
 			}
 

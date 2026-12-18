@@ -11,6 +11,8 @@ private:
 
     std::vector<Square> squares;
 public:
+    Window() = default;
+
     std::vector<float> get()
     {
         std::vector<float> result;

@@ -45,6 +45,8 @@ private:
 	std::ofstream out;
 	std::ifstream in;
 public:
+	Network() = default;
+
 	void learn(const std::vector<float>& inputs, const std::vector<float>& answers, int epochs)
 	{
 		if (inputs.size() == Network::inputs and answers.size() == Network::outputs and network.size() != 0)

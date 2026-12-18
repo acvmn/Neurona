@@ -30,6 +30,8 @@ private:
 		return max;
 	}
 public:
+	Numbers() = default;
+
 	Network init()
 	{
 		std::cout << "[INFO] Starting up Neurona...\n";
