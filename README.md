@@ -1,9 +1,10 @@
 # Neurona
-Neurona is a simple, easy‑to‑configure neural network, packaged in a single class. The project now includes a built‑in, simple graphic editor for learning neural network.
+Neurona is a neural network, easy to configure and encapsulated within a single class. The project now includes a built-in, simple graphical editor for interacting with the neural network, as well as a window for text-based communication.
 
-# Starting up
-To test the neural network, add the necessary files from the required folder (including save.bin and vocab.bin) to a new empty C++ project in Visual Studio. Then, to speed up the neural network’s operation, switch the compilation mode to Release and run it using F5. After that, a graphical window and a console will launch. To train the neural network on your own dataset, remove the comment at the entry point in the main.cpp file (after deleting the old save.bin), configure the layers, epochs, learning rate, and dataset names, and save the files. If you want to change the neural network, modify the included file at the entry point and change the class with its arguments and methods.
+# Getting Started
+To test the neural network, add the necessary files from the relevant folder (including `save.bin` and `vocab.bin`) to a new, empty C++ project in Visual Studio. For better performance, set the build configuration to "Release" and run the project by pressing F5. This will launch both a graphical window and a console. To train the neural network on your own dataset, uncomment the relevant code at the entry point in `main.cpp` (after deleting any existing `save.bin` and `vocab.bin` files), configure the layers, number of epochs, learning rate, and dataset names, then save your changes. If you wish to modify the neural network, you can adjust the included file at the entry point or edit the class itself, including its arguments and methods.
 
 # Paths
- - Language - a simple language model
- - Numbers - a neural network that names drawn digits
+- Language – a simple language model
+- Painter – a neural network that generates images
+- Numbers – a neural network that recognizes hand-drawn digits
