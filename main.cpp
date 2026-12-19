@@ -1,9 +1,8 @@
-#include "Language/main.hpp"
+#include "Numbers/main.hpp"
 
 int main()
 {
-	Language language("Language/save.bin", "Language/vocab.bin", "Language/dataset.txt");
-	// language.learn();
-	language.loop();
+	Numbers numbers("Numbers/save.bin");
+	numbers.loop();
 	return 0;
 }

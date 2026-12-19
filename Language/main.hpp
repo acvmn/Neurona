@@ -15,7 +15,7 @@
 
 #define EPOCHS 16
 #define WINDOW 16
-#define LETTERS 256
+#define LETTERS 64
 
 class Language
 {

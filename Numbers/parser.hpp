@@ -16,7 +16,7 @@ public:
 
 	Parser() = default;
 
-	Parser(const std::string& name, char separate)
+	Parser(const std::string& name, const char& separate)
 	{
 		std::ifstream in;
 

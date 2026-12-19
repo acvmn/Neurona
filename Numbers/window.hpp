@@ -32,7 +32,7 @@ public:
         std::cout << std::endl;
     }
 
-    Window(int cells_x, int cells_y, int cell_width, int cell_height, int force)
+    Window(const int cells_x, const int cells_y, const int cell_width, const int cell_height, const int force)
     {
         squares.resize(cells_x * cells_y);
         sf::RenderWindow window(sf::VideoMode(cell_width * cells_x, cell_height * cells_y), "Neurona", sf::Style::Close | sf::Style::Titlebar);

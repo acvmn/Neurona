@@ -29,23 +29,24 @@ private:
 		}
 		return max;
 	}
+
+	Network network;
 public:
 	Numbers() = default;
 
-	Network init()
+	Numbers(const std::string& save)
 	{
 		std::cout << "[INFO] Starting up Neurona...\n";
-		Network neurona({ 784, 256, 10 }, 0.05f);
+		network = Network({ 784, 256, 10 }, 0.05f);
 		std::cout << "[OK] Neurona was started\n";
 		std::cout << "[INFO] Loading Neurona...\n";
-		std::cout << neurona.load("Numbers/save.bin") ? "[OK] Neurona was loaded\n" : "";
-		return neurona;
+		std::cout << (network.load(save) ? "[OK] Neurona was loaded\n" : "");
 	}
 
-	void learn(Network& network, int epochs)
+	void learn(const std::string& dataset, const int& epochs)
 	{
 		std::cout << "[INFO] Loading dataset...\n";
-		Parser parser("dataset.csv", ',');
+		Parser parser(dataset, ',');
 		if (parser.loaded)
 		{
 			std::cout << "[OK] Dataset was loaded\n";
@@ -75,7 +76,7 @@ public:
 		}
 	}
 
-	void loop(Network& network)
+	void loop()
 	{
 		std::cout << "[INFO] Starting up main loop...\n\n";
 

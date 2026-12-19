@@ -1,6 +1,7 @@
 git add ".gitignore"
 git add "main.cpp"
 git add "Language"
+git add "Painter"
 git add "Numbers"
 git add "push.bat"
 git add "README.md"

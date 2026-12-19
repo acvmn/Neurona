@@ -3,12 +3,12 @@
 class Network
 {
 private:
-	float sigmoid(float x)
+	float sigmoid(const float& x)
 	{
 		return 1.0f / (1.0f + std::exp(-x));
 	}
 
-	float dsigmoid(float x)
+	float dsigmoid(const float& x)
 	{
 		return x * (1.0f - x);
 	}
@@ -21,7 +21,7 @@ private:
 		float bias = 0;
 		float error = 0;
 
-		Neuron(size_t size)
+		Neuron(const size_t& size)
 		{
 			std::random_device random;
 			std::mt19937 seed(random());
@@ -47,7 +47,7 @@ private:
 public:
 	Network() = default;
 
-	void learn(const std::vector<float>& inputs, const std::vector<float>& answers, int epochs)
+	void learn(const std::vector<float>& inputs, const std::vector<float>& answers, const int& epochs)
 	{
 		if (inputs.size() == Network::inputs and answers.size() == Network::outputs and network.size() != 0)
 		{
@@ -162,7 +162,7 @@ public:
 		}
 	}
 
-	bool load(std::string name)
+	bool load(const std::string& name)
 	{
 		in.open(name.c_str(), std::ios::binary);
 		if (in.is_open())
@@ -189,7 +189,7 @@ public:
 		return true;
 	}
 
-	bool save(std::string name)
+	bool save(const std::string& name)
 	{
 		out.open(name.c_str(), std::ios::binary);
 		if (out.is_open())
@@ -246,7 +246,7 @@ public:
 		}
 	}
 
-	Network(const std::vector<size_t>& layers, const float learning)
+	Network(const std::vector<size_t>& layers, const float& learning)
 	{
 		if (layers.size() >= 2)
 		{
