@@ -23,8 +23,8 @@ private:
 
 		Neuron(const size_t& size)
 		{
-			std::random_device random;
-			std::mt19937 seed(random());
+			static std::random_device random;
+			static std::mt19937 seed(random());
 			std::uniform_real_distribution<float> gen(-0.1f, 0.1f);
 
 			inputs.resize(size, 0);
@@ -128,7 +128,7 @@ public:
 	{
 		std::vector<float> prevs = inputs;
 
-		if (inputs.size() <= Network::inputs)
+		if (inputs.size() == Network::inputs)
 		{
 			int layer = 0;
 			while (layer < layers)
