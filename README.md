@@ -6,5 +6,5 @@ To test the neural network, add the necessary files from the relevant folder (in
 
 # Paths
 - Language – a simple language model
-- Painter – a neural network that generates images
 - Numbers – a neural network that recognizes hand-drawn digits
+- Painter – a neural network that generates images
