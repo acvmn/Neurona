@@ -1,9 +1,9 @@
-#include "Painter/main.hpp"
+#include "Painter/painter.hpp"
 
 int main()
 {
-	Painter painter("Painter/save.bin", 500, 420);
-	painter.learn("Painter/dataset.bmp", 64);
+	Painter painter("Painter/save.bin", "Painter/param.bin");
+	// painter.learn("Painter/dataset.bmp", 4);
 	painter.gen("Painter/output.bmp");
 	return 0;
 }

@@ -57,7 +57,7 @@ public:
 		}
 	};
 
-	bool load(const std::string& path, Image& img, bool grayscale = false)
+	bool load(const std::string& path, Image& img)
 	{
 		std::ifstream file(path, std::ios::binary);
 		if (file.is_open())
@@ -86,7 +86,7 @@ public:
 
 			size_t stride = (((size_t)width * bpp + 31) / 32) * 4;
 
-			img = Image(width, height, grayscale ? 1 : 3);
+			img = Image(width, height, 3);
 
 			int y = 0;
 			while (y < height)
@@ -110,16 +110,9 @@ public:
 						b = p[0]; g = p[1]; r = p[2];
 					}
 
-					if (grayscale)
-					{
-						img.at(x, y, 0) = (0.299f * r + 0.587f * g + 0.114f * b) / 255.0f;
-					}
-					else
-					{
-						img.at(x, y, 0) = r / 255.0f;
-						img.at(x, y, 1) = g / 255.0f;
-						img.at(x, y, 2) = b / 255.0f;
-					}
+					img.at(x, y, 0) = r / 255.0f;
+					img.at(x, y, 1) = g / 255.0f;
+					img.at(x, y, 2) = b / 255.0f;
 					x++;
 				}
 				y++;
