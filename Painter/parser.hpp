@@ -21,12 +21,10 @@ private:
 
 	void wr32(std::vector<uint8_t>& v, uint32_t x)
 	{
-		int count = 0;
-		while (count < 4)
-		{
-			v.push_back((x >> (8 * count)) & 0xFF);
-			count++;
-		}
+		v.push_back(x & 0xFF);
+		v.push_back((x >> 8) & 0xFF);
+		v.push_back((x >> 16) & 0xFF);
+		v.push_back((x >> 24) & 0xFF);
 	}
 public:
 	struct Image
@@ -46,12 +44,12 @@ public:
 			data = std::vector<float>((size_t)w * h * c, 0.0f);
 		}
 
-		float at(int x, int y, int c = 0) const
+		float at(int x, int y, int c) const
 		{
 			return data[((size_t)y * width + x) * channels + c];
 		}
 
-		float& at(int x, int y, int c = 0)
+		float& at(int x, int y, int c)
 		{
 			return data[((size_t)y * width + x) * channels + c];
 		}
@@ -98,17 +96,8 @@ public:
 				while (x < width)
 				{
 					uint8_t r, g, b;
-					if (bpp == 8)
-					{
-						const uint8_t* p = &palette[(size_t)row[x] * 4];
-						if ((size_t)row[x] * 4 + 3 >= palette.size()) { r = g = b = 0; }
-						else { b = p[0]; g = p[1]; r = p[2]; }
-					}
-					else
-					{
-						const uint8_t* p = row + (size_t)x * (bpp / 8);
-						b = p[0]; g = p[1]; r = p[2];
-					}
+					const uint8_t* p = row + (size_t)x * (bpp / 8);
+					b = p[0]; g = p[1]; r = p[2];
 
 					img.at(x, y, 0) = r / 255.0f;
 					img.at(x, y, 1) = g / 255.0f;
@@ -152,12 +141,6 @@ public:
 		wr32(out, 0);
 		wr32(out, 0);
 
-		auto toByte = [](float v) -> uint8_t
-		{
-			v = std::min(1.0f, std::max(0.0f, v));
-			return (uint8_t)(v * 255.0f + 0.5f);
-		};
-
 		int y = img.height - 1;
 		while (y >= 0)
 		{
@@ -166,16 +149,9 @@ public:
 			while (x < img.width)
 			{
 				uint8_t r, g, b;
-				if (img.channels == 1)
-				{
-					r = g = b = toByte(img.at(x, y, 0));
-				}
-				else
-				{
-					r = toByte(img.at(x, y, 0));
-					g = toByte(img.at(x, y, 1));
-					b = toByte(img.at(x, y, 2));
-				}
+				r = (uint8_t)(img.at(x, y, 0) * 255.0f + 0.5f);
+				g = (uint8_t)(img.at(x, y, 1) * 255.0f + 0.5f);
+				b = (uint8_t)(img.at(x, y, 2) * 255.0f + 0.5f);
 
 				out.push_back(b);
 				out.push_back(g);
@@ -202,7 +178,7 @@ public:
 		}
 		else
 		{
-			std::cout << "[ERROR] " << __FUNCTION__ << ": Unsuccesfull writing to BMP\n";
+			std::cout << "[ERROR] " << __FUNCTION__ << ": Unsuccesfull writting to BMP\n";
 			return false;
 		}
 	}

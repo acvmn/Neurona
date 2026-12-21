@@ -18,33 +18,17 @@
 class Painter
 {
 private:
-    std::vector<float> features(float x, float y) const
-    {
-        std::vector<float> f = { x, y };
-        int count = 0;
-        while (count < 4)
-        {
-            float w = 3.14159265f * float(1 << count);
-            f.push_back(std::sin(w * x));
-            f.push_back(std::cos(w * x));
-            f.push_back(std::sin(w * y));
-            f.push_back(std::cos(w * y));
-            count++;
-        }
-        return f;
-    }
-
     Parser parser;
+    Network network;
     Parser::Image in;
     Parser::Image out;
-    Network network;
     std::string save;
     std::string param;
 public:
     Painter(const std::string& save, const std::string& param)
 	{
         std::cout << "[INFO] Starting up Neurona...\n";
-        network = Network({ 18, 64, 64, 3 }, 0.1f);
+        network = Network({ 2, 64, 64, 3 }, 0.05f);
         Painter::save = save;
         Painter::param = param;
         std::cout << "[OK] Neurona was started\n";
@@ -72,8 +56,7 @@ public:
                 float x = (i % in.width) / float(in.width - 1);
                 float y = (i / in.width) / float(in.height - 1);
                 size_t p = (size_t)i * 3;
-                std::vector<float> target = { in.data[p], in.data[p + 1], in.data[p + 2] };
-                network.learn(features(x, y), target, 1);
+                network.learn({ x, y }, { in.data[p], in.data[p + 1], in.data[p + 2] }, 1);
             }
 
             std::cout << "[OK] Epoch: " << epoch + 1 << "...\n";
@@ -129,7 +112,7 @@ public:
             int x = 0;
             while (x < width)
             {
-                network.think(features(x / float(out.width - 1), y / float(out.height - 1)));
+                network.think({ x / float(out.width - 1), y / float(out.height - 1) });
                 std::vector<float> o = network.get();
                 out.at(x, y, 0) = o[0];
                 out.at(x, y, 1) = o[1];
@@ -139,7 +122,6 @@ public:
             y++;
         }
 
-        parser.save(output, out);
-        std::cout << "[OK] Generated\n";
+        std::cout << (parser.save(output, out) ? "[OK] Generated\n" : "");
     }
 };

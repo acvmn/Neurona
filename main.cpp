@@ -3,7 +3,7 @@
 int main()
 {
 	Painter painter("Painter/save.bin", "Painter/param.bin");
-	// painter.learn("Painter/dataset.bmp", 4);
+	// painter.learn("Painter/dataset.bmp", 64);
 	painter.gen("Painter/output.bmp");
 	return 0;
 }
