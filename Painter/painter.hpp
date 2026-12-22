@@ -25,21 +25,13 @@ private:
     std::string save;
     std::string param;
 public:
-    Painter(const std::string& save, const std::string& param)
-	{
-        std::cout << "[INFO] Starting up Neurona...\n";
-        network = Network({ 2, 64, 64, 3 }, 0.05f);
-        Painter::save = save;
-        Painter::param = param;
-        std::cout << "[OK] Neurona was started\n";
-        std::cout << "[INFO] Loading Neurona...\n";
-        std::cout << (network.load(save) ? "[OK] Neurona was loaded\n" : "");
-	}
+    Painter() = default;
 
     void learn(const std::string& dataset, const int& epochs)
     {
         std::cout << "[INFO] Loading dataset...\n";
-        std::cout << (parser.load(dataset, in) ? "[OK] Dataset was loaded\n" : "");
+        std::cout << (parser.load(dataset) ? "[OK] Dataset was loaded\n" : "");
+        in = parser.image;
 
         std::vector<int> order(in.width * in.height);
         std::iota(order.begin(), order.end(), 0);
@@ -103,7 +95,7 @@ public:
             std::cout << "[ERROR] " << __FUNCTION__ << ": Unsuccesfull reading from param\n";
         }
 
-        out = Parser::Image(width, height, 3);
+        out = Parser::Image(width, height);
         std::cout << "[INFO] Generating...\n";
 
         int y = 0;
@@ -114,14 +106,25 @@ public:
             {
                 network.think({ x / float(out.width - 1), y / float(out.height - 1) });
                 std::vector<float> o = network.get();
-                out.at(x, y, 0) = o[0];
-                out.at(x, y, 1) = o[1];
-                out.at(x, y, 2) = o[2];
+                out.data.push_back(o[0]);
+                out.data.push_back(o[1]);
+                out.data.push_back(o[2]);
                 x++;
             }
             y++;
         }
 
         std::cout << (parser.save(output, out) ? "[OK] Generated\n" : "");
+    }
+
+    Painter(const std::string& save, const std::string& param)
+    {
+        std::cout << "[INFO] Starting up Neurona...\n";
+        network = Network({ 2, 64, 64, 3 }, 0.05f);
+        Painter::save = save;
+        Painter::param = param;
+        std::cout << "[OK] Neurona was started\n";
+        std::cout << "[INFO] Loading Neurona...\n";
+        std::cout << (network.load(save) ? "[OK] Neurona was loaded\n" : "");
     }
 };

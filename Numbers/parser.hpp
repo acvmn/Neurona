@@ -5,6 +5,8 @@ class Parser
 public:
 	struct Line
 	{
+		Line() = default;
+
 		int answer = 0;
 		std::vector<float> data;
 	};

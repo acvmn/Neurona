@@ -5,6 +5,8 @@ class Window
 private:
     struct Square
     {
+        Square() = default;
+
         sf::RectangleShape square;
         int rgb = 0;
     };

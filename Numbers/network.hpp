@@ -15,6 +15,8 @@ private:
 
 	struct Neuron
 	{
+		Neuron() = default;
+
 		float output = 0;
 		std::vector<float> inputs;
 		std::vector<float> weights;

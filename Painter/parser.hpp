@@ -3,23 +3,12 @@
 class Parser
 {
 private:
-	uint16_t rd16(const uint8_t* p)
-	{
-		return (uint16_t)(p[0] | (p[1] << 8));
-	}
-
-	uint32_t rd32(const uint8_t* p)
+	uint32_t read(const uint8_t* p)
 	{
 		return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
 	}
 
-	void wr16(std::vector<uint8_t>& v, uint16_t x)
-	{
-		v.push_back(x & 0xFF);
-		v.push_back((x >> 8) & 0xFF);
-	}
-
-	void wr32(std::vector<uint8_t>& v, uint32_t x)
+	void write(std::vector<uint8_t>& v, uint32_t x)
 	{
 		v.push_back(x & 0xFF);
 		v.push_back((x >> 8) & 0xFF);
@@ -27,81 +16,56 @@ private:
 		v.push_back((x >> 24) & 0xFF);
 	}
 public:
+	Parser() = default;
+
 	struct Image
 	{
-		int width = 0;
-		int height = 0;
-		int channels = 0;
-		std::vector<float> data;
-
 		Image() = default;
 
-		Image(int w, int h, int c)
+		int width = 0;
+		int height = 0;
+		std::vector<float> data;
+
+		Image(int w, int h)
 		{
 			width = w;
 			height = h;
-			channels = c;
-			data = std::vector<float>((size_t)w * h * c, 0.0f);
-		}
-
-		float at(int x, int y, int c) const
-		{
-			return data[((size_t)y * width + x) * channels + c];
-		}
-
-		float& at(int x, int y, int c)
-		{
-			return data[((size_t)y * width + x) * channels + c];
 		}
 	};
 
-	bool load(const std::string& path, Image& img)
+	Image image;
+
+	bool load(const std::string& path)
 	{
-		std::ifstream file(path, std::ios::binary);
-		if (file.is_open())
+		std::ifstream in(path, std::ios::binary);
+		if (in.is_open())
 		{
-			std::vector<uint8_t> buf((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+			std::vector<uint8_t> buffer((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
 
-			uint32_t dataOffset = rd32(&buf[10]);
-			uint32_t dibSize = rd32(&buf[14]);
+			uint32_t offset = read(&buffer[10]);
 
-			int width = (int32_t)rd32(&buf[18]);
-			int height = (int32_t)rd32(&buf[22]);
-			int bpp = rd16(&buf[28]);
-			uint32_t compression = rd32(&buf[30]);
-			uint32_t colorsUsed = rd32(&buf[46]);
+			int width = (int32_t)read(&buffer[18]);
+			int height = (int32_t)read(&buffer[22]);
 
-			bool bottomUp = height > 0;
-			if (height < 0) height = -height;
+			uint32_t stride = (width * 3 + 3) & ~3;
 
-			std::vector<uint8_t> palette;
-			if (bpp == 8)
-			{
-				uint32_t count = colorsUsed ? colorsUsed : 256;
-				size_t palStart = 14 + dibSize;
-				palette.assign(buf.begin() + palStart, buf.begin() + palStart + (size_t)count * 4);
-			}
-
-			size_t stride = (((size_t)width * bpp + 31) / 32) * 4;
-
-			img = Image(width, height, 3);
+			image = Image(width, height);
 
 			int y = 0;
 			while (y < height)
 			{
-				int srcRow = bottomUp ? (height - 1 - y) : y;
-				const uint8_t* row = &buf[dataOffset + stride * srcRow];
+				int row = height - 1 - y;
 
 				int x = 0;
 				while (x < width)
 				{
-					uint8_t r, g, b;
-					const uint8_t* p = row + (size_t)x * (bpp / 8);
-					b = p[0]; g = p[1]; r = p[2];
+					uint8_t r = buffer[offset + stride * row + (size_t)x * 3 + 2];
+					uint8_t g = buffer[offset + stride * row + (size_t)x * 3 + 1];
+					uint8_t b = buffer[offset + stride * row + (size_t)x * 3 + 0];
 
-					img.at(x, y, 0) = r / 255.0f;
-					img.at(x, y, 1) = g / 255.0f;
-					img.at(x, y, 2) = b / 255.0f;
+					image.data.push_back(r / 255.0f);
+					image.data.push_back(g / 255.0f);
+					image.data.push_back(b / 255.0f);
 					x++;
 				}
 				y++;
@@ -115,65 +79,65 @@ public:
 		}
 	}
 
-	bool save(const std::string& path, const Image& img)
+	bool save(const std::string& path, const Image& image)
 	{
-		size_t stride = ((size_t)img.width * 3 + 3) & ~(size_t)3;
-		uint32_t pixelBytes = (uint32_t)(stride * img.height);
-
-		std::vector<uint8_t> out;
-		out.reserve(54 + pixelBytes);
-
-		out.push_back('B');
-		out.push_back('M');
-		wr32(out, 54 + pixelBytes);
-		wr32(out, 0);
-		wr32(out, 54);
-
-		wr32(out, 40);
-		wr32(out, (uint32_t)img.width);
-		wr32(out, (uint32_t)img.height);
-		wr16(out, 1);
-		wr16(out, 24);
-		wr32(out, 0);
-		wr32(out, pixelBytes);
-		wr32(out, 2835);
-		wr32(out, 2835);
-		wr32(out, 0);
-		wr32(out, 0);
-
-		int y = img.height - 1;
-		while (y >= 0)
+		std::ofstream out(path, std::ios::binary);
+		if (out.is_open())
 		{
-			size_t written = 0;
-			int x = 0;
-			while (x < img.width)
-			{
-				uint8_t r, g, b;
-				r = (uint8_t)(img.at(x, y, 0) * 255.0f + 0.5f);
-				g = (uint8_t)(img.at(x, y, 1) * 255.0f + 0.5f);
-				b = (uint8_t)(img.at(x, y, 2) * 255.0f + 0.5f);
+			std::vector<uint8_t> buffer;
 
-				out.push_back(b);
-				out.push_back(g);
-				out.push_back(r);
-				written += 3;
-				x++;
+			uint32_t row = image.width * 3;
+			uint32_t stride = (row + 3) & ~3;
+			uint32_t padding = stride - row;
+			uint32_t data_size = stride * image.height;
+			uint32_t file_size = 54 + data_size;
+
+			buffer.push_back('B');
+			buffer.push_back('M');
+			write(buffer, file_size);
+			write(buffer, 0);
+			write(buffer, 54);
+
+			write(buffer, 40);
+			write(buffer, (uint32_t)image.width);
+			write(buffer, (uint32_t)image.height);
+			buffer.push_back(1);
+			buffer.push_back(0);
+			buffer.push_back(24);
+			buffer.push_back(0);
+			write(buffer, 0);
+			write(buffer, data_size);
+			write(buffer, 2835);
+			write(buffer, 2835);
+			write(buffer, 0);
+			write(buffer, 0);
+
+			int y = image.height - 1;
+			while (y >= 0)
+			{
+				int x = 0;
+				while (x < image.width)
+				{
+					uint8_t r = (uint8_t)(image.data[(y * image.width + x) * 3 + 2] * 255.0f + 0.5f);
+					uint8_t g = (uint8_t)(image.data[(y * image.width + x) * 3 + 1] * 255.0f + 0.5f);
+					uint8_t b = (uint8_t)(image.data[(y * image.width + x) * 3 + 0] * 255.0f + 0.5f);
+
+					buffer.push_back(r);
+					buffer.push_back(g);
+					buffer.push_back(b);
+					x++;
+				}
+
+				int end = 0;
+				while (end < padding)
+				{
+					buffer.push_back(0);
+					end++;
+				}
+				y--;
 			}
 
-			while (written < stride)
-			{
-				out.push_back(0);
-				written++;
-			}
-
-			y--;
-		}
-
-		std::ofstream file(path, std::ios::binary);
-		if (file.is_open())
-		{
-			file.write(reinterpret_cast<const char*>(out.data()), out.size());
-			file.close();
+			out.write(reinterpret_cast<const char*>(buffer.data()), buffer.size());
 			return true;
 		}
 		else

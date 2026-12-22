@@ -13,6 +13,8 @@ class Parser
 public:
 	struct Data
 	{
+		Data() = default;
+
 		std::map<char, int> id;
 		std::vector<char> chars;
 		std::vector<int> data;
