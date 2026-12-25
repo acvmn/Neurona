@@ -13,7 +13,6 @@ public:
 
 	std::vector<Line> tasks;
 
-	bool loaded = false;
 	size_t size = 0;
 
 	Parser() = default;
@@ -48,11 +47,6 @@ public:
 				size++;
 			}
 			in.close();
-			loaded = true;
-		}
-		else
-		{
-			std::cout << "[ERROR] " << __FUNCTION__ << ": Unsuccesfull reading from dataset\n";
 		}
 	}
 };

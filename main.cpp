@@ -1,9 +1,8 @@
-#include "Painter/painter.hpp"
+#include "Language/language.hpp"
 
 int main()
 {
-	Painter painter("Painter/save.bin", "Painter/param.bin");
-	// painter.learn("Painter/dataset.bmp", 128);
-	painter.gen("Painter/output.bmp");
+	Language language("Language/save.bin", "Language/vocab.bin", "Language/dataset.txt");
+	language.loop();
 	return 0;
 }

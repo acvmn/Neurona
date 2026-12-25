@@ -30,6 +30,7 @@ public:
 		{
 			width = w;
 			height = h;
+			data.reserve(width * height);
 		}
 	};
 
@@ -74,7 +75,6 @@ public:
 		}
 		else
 		{
-			std::cout << "[ERROR] " << __FUNCTION__ << ": Unsuccesfull reading from BMP\n";
 			return false;
 		}
 	}
@@ -84,13 +84,14 @@ public:
 		std::ofstream out(path, std::ios::binary);
 		if (out.is_open())
 		{
-			std::vector<uint8_t> buffer;
-
 			uint32_t row = image.width * 3;
 			uint32_t stride = (row + 3) & ~3;
 			uint32_t padding = stride - row;
 			uint32_t data_size = stride * image.height;
 			uint32_t file_size = 54 + data_size;
+
+			std::vector<uint8_t> buffer;
+			buffer.reserve(file_size);
 
 			buffer.push_back('B');
 			buffer.push_back('M');
@@ -142,7 +143,6 @@ public:
 		}
 		else
 		{
-			std::cout << "[ERROR] " << __FUNCTION__ << ": Unsuccesfull writting to BMP\n";
 			return false;
 		}
 	}

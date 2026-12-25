@@ -30,7 +30,7 @@ public:
     void learn(const std::string& dataset, const int& epochs)
     {
         std::cout << "[INFO] Loading dataset...\n";
-        std::cout << (parser.load(dataset) ? "[OK] Dataset was loaded\n" : "");
+        std::cout << (parser.load(dataset) ? "[OK] Dataset was loaded\n" : "[ERROR] Unsuccesfull reading from BMP\n");
         in = parser.image;
 
         std::vector<int> order(in.width * in.height);
@@ -96,6 +96,7 @@ public:
         }
 
         out = Parser::Image(width, height);
+
         std::cout << "[INFO] Generating...\n";
 
         int y = 0;
@@ -114,7 +115,7 @@ public:
             y++;
         }
 
-        std::cout << (parser.save(output, out) ? "[OK] Generated\n" : "");
+        std::cout << (parser.save(output, out) ? "[OK] Generated\n" : "[ERROR] Unsuccesfull writting to BMP\n");
     }
 
     Painter(const std::string& save, const std::string& param)
@@ -125,6 +126,6 @@ public:
         Painter::param = param;
         std::cout << "[OK] Neurona was started\n";
         std::cout << "[INFO] Loading Neurona...\n";
-        std::cout << (network.load(save) ? "[OK] Neurona was loaded\n" : "");
+        std::cout << (network.load(save) ? "[OK] Neurona was loaded\n" : "[ERROR] Unsuccesfull reading from save\n");
     }
 };

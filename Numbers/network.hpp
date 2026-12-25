@@ -49,7 +49,7 @@ private:
 public:
 	Network() = default;
 
-	void learn(const std::vector<float>& inputs, const std::vector<float>& answers, const int& epochs)
+	bool learn(const std::vector<float>& inputs, const std::vector<float>& answers, const int& epochs)
 	{
 		if (inputs.size() == Network::inputs and answers.size() == Network::outputs and network.size() != 0)
 		{
@@ -60,14 +60,15 @@ public:
 				correct(answers);
 				epoch++;
 			}
+			return true;
 		}
 		else
 		{
-			std::cout << "[ERROR] " << __FUNCTION__ << ": Invalid input data\n";
+			return false;
 		}
 	}
 
-	void correct(const std::vector<float>& answers)
+	bool correct(const std::vector<float>& answers)
 	{
 		if (answers.size() <= Network::outputs)
 		{
@@ -119,14 +120,15 @@ public:
 				}
 				layer++;
 			}
+			return true;
 		}
 		else
 		{
-			std::cout << "[ERROR] " << __FUNCTION__ << ": Invalid input data\n";
+			return false;
 		}
 	}
 
-	void think(const std::vector<float>& inputs)
+	bool think(const std::vector<float>& inputs)
 	{
 		std::vector<float> prevs = inputs;
 
@@ -136,6 +138,7 @@ public:
 			while (layer < layers)
 			{
 				std::vector<float> news;
+				news.reserve(network[layer].size());
 
 				for (Neuron& neuron : network[layer])
 				{
@@ -157,10 +160,11 @@ public:
 				prevs = news;
 				layer++;
 			}
+			return true;
 		}
 		else
 		{
-			std::cout << "[ERROR] " << __FUNCTION__ << ": Invalid input data\n";
+			return false;
 		}
 	}
 
@@ -185,7 +189,6 @@ public:
 		}
 		else
 		{
-			std::cout << "[ERROR] " << __FUNCTION__ << ": Unsuccesfull reading from save\n";
 			return false;
 		}
 		return true;
@@ -209,7 +212,6 @@ public:
 		}
 		else
 		{
-			std::cout << "[ERROR] " << __FUNCTION__ << ": Unsuccesfull writing to save\n";
 			return false;
 		}
 		return true;
@@ -218,16 +220,13 @@ public:
 	std::vector<float> get()
 	{
 		std::vector<float> result{};
+		result.reserve(network.back().size());
 		if (network.size() > 0)
 		{
 			for (Neuron& neuron : network.back())
 			{
 				result.push_back(neuron.output);
 			}
-		}
-		else
-		{
-			std::cout << "[ERROR] " << __FUNCTION__ << ": Network is uninitialized\n";
 		}
 		return result;
 	}
@@ -242,10 +241,6 @@ public:
 			}
 			std::cout << std::endl;
 		}
-		else
-		{
-			std::cout << "[ERROR] " << __FUNCTION__ << ": Network is uninitialized\n";
-		}
 	}
 
 	Network(const std::vector<size_t>& layers, const float& learning)
@@ -256,6 +251,8 @@ public:
 			Network::layers = layers.size() - 1;
 			Network::outputs = layers.back();
 			Network::learning = learning;
+
+			network.reserve(Network::layers);
 
 			bool skipped = false;
 			size_t prevs = inputs;
@@ -268,6 +265,8 @@ public:
 				}
 
 				std::vector<Neuron> layer{};
+				layer.reserve(current);
+
 				int neurons = 0;
 				while (neurons < current)
 				{
@@ -277,10 +276,6 @@ public:
 				network.push_back(layer);
 				prevs = current;
 			}
-		}
-		else
-		{
-			std::cout << "[ERROR] " << __FUNCTION__ << ": Invalid input data\n";
 		}
 	}
 };

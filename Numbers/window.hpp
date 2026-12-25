@@ -18,6 +18,7 @@ public:
     std::vector<float> get()
     {
         std::vector<float> result;
+        result.reserve(squares.size());
         for (Square& square : squares)
         {
             result.push_back(square.rgb / 255.0f);

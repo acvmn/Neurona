@@ -22,18 +22,18 @@ public:
 
 	Data data;
 	std::string content;
-	bool loaded = false;
 
 	Parser() = default;
 
 	Parser(const std::string& name)
 	{
-		loaded = load(name);
+		load(name);
 	}
 
 	static std::vector<char> split(const std::string& text)
 	{
 		std::vector<char> result;
+		result.reserve(text.size());
 		size_t pos = 0;
 		while (pos < text.size())
 		{
@@ -75,7 +75,6 @@ public:
 		}
 		else
 		{
-			std::cout << "[ERROR] " << __FUNCTION__ << ": Unsuccesfull saving vocab\n";
 			return false;
 		}
 	}
@@ -114,7 +113,6 @@ public:
 		}
 		else
 		{
-			std::cout << "[ERROR] " << __FUNCTION__ << ": Unsuccesfull loading vocab\n";
 			return false;
 		}
 	}
@@ -130,7 +128,6 @@ public:
 		}
 		else
 		{
-			std::cout << "[ERROR] " << __FUNCTION__ << ": Unsuccesfull reading from dataset\n";
 			return false;
 		}
 	}

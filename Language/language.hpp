@@ -35,22 +35,24 @@ private:
 public:
 	Language(const std::string& save, const std::string& vocab, const std::string& dataset)
 	{
+#ifdef _WIN32
 		system("chcp 1251");
+#endif
 		Language::save = save;
 		Language::dataset = dataset;
 
 		std::cout << "[INFO] Loading vocab...\n";
 		parser = Parser(vocab);
-		std::cout << (parser.loaded ? "[OK] Vocab was loaded\n" : (parser.read(dataset) and parser.create() and parser.save(vocab) ? "[OK] Vocab was created\n" : ""));
+		std::cout << (parser.data.id.size() ? "[OK] Vocab was loaded\n" : (parser.read(dataset) and parser.create() and parser.save(vocab) ? "[OK] Vocab was created\n" : "[ERROR] Unsuccesfull loading vocab\n"));
 		id = parser.data.id;
 		chars = parser.data.chars;
 		data = parser.data.data;
 
-		std::cout << "[INFO] Starting up Neurona...\n";
+		std::cout << "[INFO] Starting up network...\n";
 		network = Network({ WINDOW * (size_t)chars.size(), 256, (size_t)chars.size() }, 0.05f);
-		std::cout << "[OK] Neurona was started\n";
-		std::cout << "[INFO] Loading Neurona...\n";
-		std::cout << (network.load(save) ? "[OK] Neurona was loaded\n" : "");
+		std::cout << "[OK] Network was started\n";
+		std::cout << "[INFO] Loading network...\n";
+		std::cout << (network.load(save) ? "[OK] Network was loaded\n" : "[ERROR] Unsuccesfull loading network\n");
 	}
 
 	void learn()
@@ -61,9 +63,9 @@ public:
 		id = parser.data.id;
 		chars = parser.data.chars;
 		data = parser.data.data;
-		std::cout << (parser.loaded ? "[OK] Dataset was loaded\n" : "");
+		std::cout << (parser.data.id.size() ? "[OK] Dataset was loaded\n" : "[ERROR] Unsuccesfull loading dataset\n");
 
-		std::cout << "[INFO] Learning Neurona...\n\n";
+		std::cout << "[INFO] Learning network...\n\n";
 
 		int epoch = 0;
 		while (epoch < EPOCHS)

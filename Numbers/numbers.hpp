@@ -36,22 +36,22 @@ public:
 
 	Numbers(const std::string& save)
 	{
-		std::cout << "[INFO] Starting up Neurona...\n";
+		std::cout << "[INFO] Starting up network...\n";
 		network = Network({ 784, 256, 10 }, 0.05f);
-		std::cout << "[OK] Neurona was started\n";
-		std::cout << "[INFO] Loading Neurona...\n";
-		std::cout << (network.load(save) ? "[OK] Neurona was loaded\n" : "");
+		std::cout << "[OK] Network was started\n";
+		std::cout << "[INFO] Loading network...\n";
+		std::cout << (network.load(save) ? "[OK] Network was loaded\n" : "[ERROR] Unsuccesfull loading network\n");
 	}
 
 	void learn(const std::string& dataset, const int& epochs)
 	{
 		std::cout << "[INFO] Loading dataset...\n";
 		Parser parser(dataset, ',');
-		if (parser.loaded)
+		if (parser.tasks.size() > 0)
 		{
 			std::cout << "[OK] Dataset was loaded\n";
 
-			std::cout << "[INFO] Learning Neurona...\n\n";
+			std::cout << "[INFO] Learning network...\n\n";
 			size_t size = parser.size;
 
 			int epoch = 0;
@@ -72,7 +72,7 @@ public:
 				epoch++;
 			}
 
-			std::cout << "[OK] Neurona was trained\n";
+			std::cout << "[OK] Network was trained\n";
 		}
 	}
 
@@ -84,7 +84,7 @@ public:
 		{
 			Window window(28, 28, 16, 16, 64);
 			network.think(window.get());
-			std::cout << "[OK] Neurona say: " << result(network.get()) << std::endl;
+			std::cout << "[OK] Network say: " << result(network.get()) << std::endl;
 		}
 	}
 };
